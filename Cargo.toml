@@ -1,0 +1,31 @@
+[package]
+name = "waffle"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT"
+authors = ["Dmitry Duev"]
+# under 80 characters and with no "A" in front: it is also the one line Homebrew shows
+description = "Steerable adaptive-optics loop in the terminal, at the scale of Robo-AO"
+repository = "https://github.com/dmitryduev/waffle"
+readme = "README.md"
+keywords = ["adaptive-optics", "astronomy", "simulation", "tui", "ratatui"]
+categories = ["science", "simulation", "command-line-utilities"]
+# released as binaries from GitHub (docs/RELEASING.md), not through crates.io, where the name
+# `waffle` belongs to another project
+publish = false
+
+[dependencies]
+png = "0.18.1"
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
+rustfft = "6.4.1"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[profile.dev]
+debug = "line-tables-only"
+opt-level = 1   # the loop is unusable at opt-level 0
+
+# The profile that 'dist' builds with: what is shipped is the release build, the one the docs time.
+[profile.dist]
+inherits = "release"

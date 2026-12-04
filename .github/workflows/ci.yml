@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      # pinned to the crate's rust-version: a newer clippy brings new lints and fails -D warnings
+      - run: rustup toolchain install 1.92 --profile minimal --component rustfmt,clippy && rustup default 1.92
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      # uv fetches HCIPy for the one differential test, which is ignored unless asked for
+      - run: pipx install uv
+      # release: the oracles run phase screens and minute-long loops
+      - run: cargo test --locked --release -- --include-ignored
